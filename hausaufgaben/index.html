@@ -52,6 +52,13 @@ body{
   color:var(--muted); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
 }
 .rechnung{font-size:19px; font-weight:700; flex:1; line-height:1.35}
+.zweischritt{margin-top:8px; display:flex; flex-direction:column; gap:6px}
+.zs-zeile{display:flex; align-items:center; gap:8px; font-size:14px}
+.zs-nr{width:20px; height:20px; flex:0 0 20px; border-radius:50%; background:#e8e5dd; color:#6b7280;
+  font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center}
+.zs-zeile input{width:70px; font-size:15px; font-weight:700; text-align:center; padding:6px 4px;
+  border:2px solid #e6e4df; border-radius:8px; background:#fbfbfa; font-family:inherit}
+.zs-zeile input:focus{outline:none; border-color:#2f5d50; background:#fff}
 .schritt{font-size:12.5px; font-weight:500; color:#8a8272; margin-top:3px; line-height:1.4}
 /* Echte Brueche: Zaehler ueber Strich, Nenner darunter */
 .bruch{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
@@ -115,7 +122,7 @@ input.erg:disabled{background:#f6f6f4; color:var(--muted)}
 <script>
 "use strict";
 
-var AUFGABEN = {"naya": {"name": "Naya", "klasse": "Klasse 6", "fach": "Mathe · Brüche", "stufen": {"1": {"titel": "Erweitern und Kürzen", "aufgaben": [{"typ": "bruch", "z": 2, "n": 3, "lz": 8, "ln": 12, "fehlt": "z", "hinweis": "Von 3 auf 12: mit welcher Zahl? Dieselbe Zahl oben."}, {"typ": "bruch", "z": 8, "n": 12, "lz": 2, "ln": 3, "fehlt": "n", "hinweis": "Von 12 auf 3: durch welche Zahl?"}, {"typ": "bruch", "z": 3, "n": 4, "lz": 15, "ln": 20, "fehlt": "z", "schritt": "erweitern mit 5", "hinweis": "3 · 5 = ?"}, {"typ": "bruch", "z": 16, "n": 20, "lz": 4, "ln": 5, "fehlt": "n", "schritt": "kürzen durch 4", "hinweis": "20 : 4 = ?"}, {"typ": "bruch", "z": 5, "n": 6, "lz": 15, "ln": 18, "fehlt": "z", "hinweis": "Von 6 auf 18: mit 3. Also 5 · 3."}, {"typ": "bruch", "z": 24, "n": 36, "lz": 2, "ln": 3, "fehlt": "z", "schritt": "kürzen durch 12", "hinweis": "24 : 12 = ?"}]}, "2": {"titel": "Gleichnamig addieren und subtrahieren", "aufgaben": [{"typ": "bruch", "z": 3, "n": 8, "op": "+", "z2": 2, "n2": 8, "lz": 5, "ln": 8, "fehlt": "z", "hinweis": "Nenner bleibt 8. Nur die Zähler: 3 + 2."}, {"typ": "bruch", "z": 5, "n": 9, "op": "−", "z2": 2, "n2": 9, "lz": 3, "ln": 9, "fehlt": "z", "hinweis": "Nenner bleibt 9. Nur die Zähler: 5 − 2."}, {"typ": "bruch", "z": 7, "n": 12, "op": "+", "z2": 4, "n2": 12, "lz": 11, "ln": 12, "fehlt": "z", "hinweis": "Nenner bleibt 12. Zähler: 7 + 4."}, {"typ": "bruch", "z": 11, "n": 15, "op": "−", "z2": 4, "n2": 15, "lz": 7, "ln": 15, "fehlt": "z", "hinweis": "Nenner bleibt 15. Zähler: 11 − 4."}, {"typ": "bruch", "z": 4, "n": 9, "op": "+", "z2": 2, "n2": 9, "lz": 6, "ln": 9, "fehlt": "z", "hinweis": "Nenner bleibt 9. Zähler: 4 + 2."}, {"typ": "bruch", "z": 9, "n": 10, "op": "−", "z2": 3, "n2": 10, "lz": 6, "ln": 10, "fehlt": "z", "hinweis": "Nenner bleibt 10. Zähler: 9 − 3."}]}, "3": {"titel": "Ungleichnamig — erst Vielfache, dann rechnen", "aufgaben": [{"typ": "kgv", "b1": [2, 3], "b2": [1, 4], "op": "+", "loesung": 12, "hinweis": "Reihen: 3,6,9,12 / 4,8,12 — die erste gemeinsame Zahl."}, {"typ": "kgv", "b1": [3, 4], "b2": [1, 6], "op": "+", "loesung": 12, "hinweis": "4,8,12 / 6,12 — die 12 passt."}, {"typ": "kgv", "b1": [1, 2], "b2": [1, 5], "op": "+", "loesung": 10, "hinweis": "2,4,6,8,10 / 5,10 — die 10."}, {"typ": "kgv", "b1": [7, 10], "b2": [1, 4], "op": "−", "loesung": 20, "hinweis": "10,20 / 4,8,12,16,20 — die 20."}, {"typ": "kgv", "b1": [5, 6], "b2": [3, 8], "op": "−", "loesung": 24, "hinweis": "6,12,18,24 / 8,16,24 — die 24."}, {"typ": "kgv", "b1": [2, 5], "b2": [1, 3], "op": "+", "loesung": 15, "hinweis": "5,10,15 / 3,6,9,12,15 — die 15."}]}}, "code": "eezg"}, "miran": {"name": "Miran", "klasse": "Klasse 3", "fach": "Mathe · Rechnen", "stufen": {"1": {"titel": "Einmaleins: 2er, 5er, 10er", "aufgaben": [{"text": "2 × 4", "loesung": 8, "hinweis": "Reihe: 2, 4, 6, 8 …"}, {"text": "5 × 3", "loesung": 15, "hinweis": "Reihe: 5, 10, 15 …"}, {"text": "10 × 6", "loesung": 60, "hinweis": "Immer eine Null dran."}, {"text": "2 × 7", "loesung": 14, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12, 14."}, {"text": "5 × 8", "loesung": 40, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30, 35, 40."}, {"text": "10 × 9", "loesung": 90, "hinweis": "9 und eine Null dran."}]}, "2": {"titel": "Minus in Schritten", "aufgaben": [{"text": "53 - 27", "loesung": 26, "hinweis": "53-20=33, 33-3=30, 30-4=26.", "schritt": "erst -20, dann -3, dann -4"}, {"text": "62 - 15", "loesung": 47, "hinweis": "62-10=52, 52-2=50, 50-3=47.", "schritt": "erst -10, dann -2, dann -3"}, {"text": "74 - 28", "loesung": 46, "hinweis": "74-20=54, 54-4=50, 50-4=46.", "schritt": "erst -20, dann -4, dann -4"}, {"text": "45 - 19", "loesung": 26, "hinweis": "45-10=35, 35-5=30, 30-4=26.", "schritt": "erst -10, dann -5, dann -4"}, {"text": "81 - 36", "loesung": 45, "hinweis": "81-30=51, 51-1=50, 50-5=45.", "schritt": "erst -30, dann -1, dann -5"}, {"text": "97 - 48", "loesung": 49, "hinweis": "97-40=57, 57-7=50, 50-1=49.", "schritt": "erst -40, dann -7, dann -1"}]}, "3": {"titel": "Plus und Minus mit dreistelligen Zahlen", "aufgaben": [{"text": "356 + 423", "loesung": 779, "hinweis": "356+400=756, +20=776, +3=779.", "schritt": "erst +400, dann +20, dann +3"}, {"text": "645 - 324", "loesung": 321, "hinweis": "645-300=345, -20=325, -4=321.", "schritt": "erst -300, dann -20, dann -4"}, {"text": "476 - 23", "loesung": 453, "hinweis": "476-20=456, -3=453.", "schritt": "erst -20, dann -3"}, {"text": "854 - 32", "loesung": 822, "hinweis": "854-30=824, -2=822.", "schritt": "erst -30, dann -2"}, {"text": "548 + 276", "loesung": 824, "hinweis": "548+200=748, +70=818, +6=824.", "schritt": "erst +200, dann +70, dann +6"}, {"text": "743 - 193", "loesung": 550, "hinweis": "743-100=643, -90=553, -3=550.", "schritt": "erst -100, dann -90, dann -3"}]}}, "code": "prpa"}, "charom": {"name": "Charom", "klasse": "Klasse 7", "fach": "Mathe · Einmaleins", "frist": "bis Sonntag, 13.12.", "code": "thtk", "stufen": {"1": {"titel": "Kernreihen 2, 5, 10", "aufgaben": [{"text": "2 × 7", "loesung": 14, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12, 14."}, {"text": "5 × 8", "loesung": 40, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30, 35, 40."}, {"text": "10 × 6", "loesung": 60, "hinweis": "6 und eine Null dran."}, {"text": "2 × 9", "loesung": 18, "hinweis": "2 · 10 = 20, minus 2 = 18."}, {"text": "5 × 6", "loesung": 30, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30."}, {"text": "10 × 7", "loesung": 70, "hinweis": "7 und eine Null dran."}, {"text": "2 × 6", "loesung": 12, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12."}, {"text": "5 × 5", "loesung": 25, "hinweis": "5 · 5 = 25, das ist die Mitte der 5er-Reihe."}]}, "2": {"titel": "Nachbaraufgaben", "aufgaben": [{"text": "6 × 7", "loesung": 42, "schritt": "5 × 7 = 35, dann + 7", "hinweis": "Über die 5er-Reihe: 5·7 plus eine 7 dazu."}, {"text": "7 × 6", "loesung": 42, "schritt": "5 × 6 = 30, dann + 2×6 = 12", "hinweis": "7·6 über 5·6 + 2·6."}, {"text": "8 × 7", "loesung": 56, "schritt": "7 × 7 = 49, dann + 7", "hinweis": "Das war deine Aufgabe vom Blatt: 8·7. Über 7·7 + 7."}, {"text": "7 × 8", "loesung": 56, "schritt": "7 × 7 = 49, dann + 7", "hinweis": "Dasselbe wie 8·7, nur andersrum."}, {"text": "6 × 8", "loesung": 48, "schritt": "5 × 8 = 40, dann + 8", "hinweis": "6·8 über 5·8 + 8."}, {"text": "8 × 6", "loesung": 48, "schritt": "8 × 5 = 40, dann + 8", "hinweis": "Dasselbe wie 6·8."}, {"text": "9 × 7", "loesung": 63, "schritt": "10 × 7 = 70, dann − 7", "hinweis": "Jenseits der 10er: 10·7 minus eine 7."}, {"text": "6 × 6", "loesung": 36, "schritt": "5 × 6 = 30, dann + 6", "hinweis": "6·6 über 5·6 + 6."}]}, "3": {"titel": "Zehner-Reihen", "aufgaben": [{"text": "40 × 6", "loesung": 240, "schritt": "4 × 6 = 24, dann eine Null", "hinweis": "Das war deine Aufgabe vom Blatt: erst 4·6 rechnen, dann Null dran."}, {"text": "30 × 7", "loesung": 210, "schritt": "3 × 7 = 21, dann eine Null", "hinweis": "Auch vom Blatt: 3·7 = 21, dann die Null."}, {"text": "20 × 8", "loesung": 160, "schritt": "2 × 8 = 16, dann eine Null", "hinweis": "Über die Kernaufgabe 2·8."}, {"text": "50 × 4", "loesung": 200, "schritt": "5 × 4 = 20, dann eine Null", "hinweis": "5·4 = 20, dann eine Null = 200."}, {"text": "60 × 3", "loesung": 180, "schritt": "6 × 3 = 18, dann eine Null", "hinweis": "6·3 = 18, dann die Null."}, {"text": "70 × 5", "loesung": 350, "schritt": "7 × 5 = 35, dann eine Null", "hinweis": "7·5 = 35, dann eine Null = 350."}, {"text": "80 × 7", "loesung": 560, "schritt": "8 × 7 = 56, dann eine Null", "hinweis": "Braucht 8·7 — die Aufgabe von deinem Blatt."}, {"text": "90 × 6", "loesung": 540, "schritt": "9 × 6 = 54, dann eine Null", "hinweis": "9·6 = 54, dann die Null."}]}}}};
+var AUFGABEN = {"naya": {"name": "Naya", "klasse": "Klasse 6", "fach": "Mathe · Brüche", "stufen": {"1": {"titel": "Erweitern und Kürzen", "aufgaben": [{"typ": "bruch", "z": 2, "n": 3, "lz": 8, "ln": 12, "fehlt": "z", "hinweis": "Von 3 auf 12: mit welcher Zahl? Dieselbe Zahl oben."}, {"typ": "bruch", "z": 8, "n": 12, "lz": 2, "ln": 3, "fehlt": "n", "hinweis": "Von 12 auf 3: durch welche Zahl?"}, {"typ": "bruch", "z": 3, "n": 4, "lz": 15, "ln": 20, "fehlt": "z", "schritt": "erweitern mit 5", "hinweis": "3 · 5 = ?"}, {"typ": "bruch", "z": 16, "n": 20, "lz": 4, "ln": 5, "fehlt": "n", "schritt": "kürzen durch 4", "hinweis": "20 : 4 = ?"}, {"typ": "bruch", "z": 5, "n": 6, "lz": 15, "ln": 18, "fehlt": "z", "hinweis": "Von 6 auf 18: mit 3. Also 5 · 3."}, {"typ": "bruch", "z": 24, "n": 36, "lz": 2, "ln": 3, "fehlt": "z", "schritt": "kürzen durch 12", "hinweis": "24 : 12 = ?"}]}, "2": {"titel": "Gleichnamig addieren und subtrahieren", "aufgaben": [{"typ": "bruch", "z": 3, "n": 8, "op": "+", "z2": 2, "n2": 8, "lz": 5, "ln": 8, "fehlt": "z", "hinweis": "Nenner bleibt 8. Nur die Zähler: 3 + 2."}, {"typ": "bruch", "z": 5, "n": 9, "op": "−", "z2": 2, "n2": 9, "lz": 3, "ln": 9, "fehlt": "z", "hinweis": "Nenner bleibt 9. Nur die Zähler: 5 − 2."}, {"typ": "bruch", "z": 7, "n": 12, "op": "+", "z2": 4, "n2": 12, "lz": 11, "ln": 12, "fehlt": "z", "hinweis": "Nenner bleibt 12. Zähler: 7 + 4."}, {"typ": "bruch", "z": 11, "n": 15, "op": "−", "z2": 4, "n2": 15, "lz": 7, "ln": 15, "fehlt": "z", "hinweis": "Nenner bleibt 15. Zähler: 11 − 4."}, {"typ": "bruch", "z": 4, "n": 9, "op": "+", "z2": 2, "n2": 9, "lz": 6, "ln": 9, "fehlt": "z", "hinweis": "Nenner bleibt 9. Zähler: 4 + 2."}, {"typ": "bruch", "z": 9, "n": 10, "op": "−", "z2": 3, "n2": 10, "lz": 6, "ln": 10, "fehlt": "z", "hinweis": "Nenner bleibt 10. Zähler: 9 − 3."}]}, "3": {"titel": "Ungleichnamig — erst Vielfache, dann rechnen", "aufgaben": [{"typ": "zwei", "b1": [2, 3], "b2": [1, 4], "op": "+", "nenner": 12, "ergebnis": [11, 12], "hinweis": "3,6,9,12 / 4,8,12 — die erste gemeinsame Zahl."}, {"typ": "zwei", "b1": [3, 4], "b2": [1, 6], "op": "+", "nenner": 12, "ergebnis": [11, 12], "hinweis": "4,8,12 / 6,12 — die 12 passt."}, {"typ": "zwei", "b1": [1, 2], "b2": [1, 5], "op": "+", "nenner": 10, "ergebnis": [7, 10], "hinweis": "2,4,6,8,10 / 5,10 — die 10."}, {"typ": "zwei", "b1": [7, 10], "b2": [1, 4], "op": "−", "nenner": 20, "ergebnis": [9, 20], "hinweis": "10,20 / 4,8,12,16,20 — die 20."}, {"typ": "zwei", "b1": [5, 6], "b2": [3, 8], "op": "−", "nenner": 24, "ergebnis": [11, 24], "hinweis": "6,12,18,24 / 8,16,24 — die 24."}, {"typ": "zwei", "b1": [2, 5], "b2": [1, 3], "op": "+", "nenner": 15, "ergebnis": [11, 15], "hinweis": "5,10,15 / 3,6,9,12,15 — die 15."}]}}, "code": "eezg"}, "miran": {"name": "Miran", "klasse": "Klasse 3", "fach": "Mathe · Rechnen", "stufen": {"1": {"titel": "Einmaleins: 2er, 5er, 10er", "aufgaben": [{"text": "2 × 4", "loesung": 8, "hinweis": "Reihe: 2, 4, 6, 8 …"}, {"text": "5 × 3", "loesung": 15, "hinweis": "Reihe: 5, 10, 15 …"}, {"text": "10 × 6", "loesung": 60, "hinweis": "Immer eine Null dran."}, {"text": "2 × 7", "loesung": 14, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12, 14."}, {"text": "5 × 8", "loesung": 40, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30, 35, 40."}, {"text": "10 × 9", "loesung": 90, "hinweis": "9 und eine Null dran."}]}, "2": {"titel": "Minus in Schritten", "aufgaben": [{"text": "53 - 27", "loesung": 26, "hinweis": "53-20=33, 33-3=30, 30-4=26.", "schritt": "erst -20, dann -3, dann -4"}, {"text": "62 - 15", "loesung": 47, "hinweis": "62-10=52, 52-2=50, 50-3=47.", "schritt": "erst -10, dann -2, dann -3"}, {"text": "74 - 28", "loesung": 46, "hinweis": "74-20=54, 54-4=50, 50-4=46.", "schritt": "erst -20, dann -4, dann -4"}, {"text": "45 - 19", "loesung": 26, "hinweis": "45-10=35, 35-5=30, 30-4=26.", "schritt": "erst -10, dann -5, dann -4"}, {"text": "81 - 36", "loesung": 45, "hinweis": "81-30=51, 51-1=50, 50-5=45.", "schritt": "erst -30, dann -1, dann -5"}, {"text": "97 - 48", "loesung": 49, "hinweis": "97-40=57, 57-7=50, 50-1=49.", "schritt": "erst -40, dann -7, dann -1"}]}, "3": {"titel": "Plus und Minus mit dreistelligen Zahlen", "aufgaben": [{"text": "356 + 423", "loesung": 779, "hinweis": "356+400=756, +20=776, +3=779.", "schritt": "erst +400, dann +20, dann +3"}, {"text": "645 - 324", "loesung": 321, "hinweis": "645-300=345, -20=325, -4=321.", "schritt": "erst -300, dann -20, dann -4"}, {"text": "476 - 23", "loesung": 453, "hinweis": "476-20=456, -3=453.", "schritt": "erst -20, dann -3"}, {"text": "854 - 32", "loesung": 822, "hinweis": "854-30=824, -2=822.", "schritt": "erst -30, dann -2"}, {"text": "548 + 276", "loesung": 824, "hinweis": "548+200=748, +70=818, +6=824.", "schritt": "erst +200, dann +70, dann +6"}, {"text": "743 - 193", "loesung": 550, "hinweis": "743-100=643, -90=553, -3=550.", "schritt": "erst -100, dann -90, dann -3"}]}}, "code": "prpa"}, "charom": {"name": "Charom", "klasse": "Klasse 7", "fach": "Mathe · Einmaleins", "frist": "bis Sonntag, 13.12.", "code": "thtk", "stufen": {"1": {"titel": "Kernreihen 2, 5, 10", "aufgaben": [{"text": "2 × 7", "loesung": 14, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12, 14."}, {"text": "5 × 8", "loesung": 40, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30, 35, 40."}, {"text": "10 × 6", "loesung": 60, "hinweis": "6 und eine Null dran."}, {"text": "2 × 9", "loesung": 18, "hinweis": "2 · 10 = 20, minus 2 = 18."}, {"text": "5 × 6", "loesung": 30, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30."}, {"text": "10 × 7", "loesung": 70, "hinweis": "7 und eine Null dran."}, {"text": "2 × 6", "loesung": 12, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12."}, {"text": "5 × 5", "loesung": 25, "hinweis": "5 · 5 = 25, das ist die Mitte der 5er-Reihe."}]}, "2": {"titel": "Nachbaraufgaben", "aufgaben": [{"text": "6 × 7", "loesung": 42, "schritt": "5 × 7 = 35, dann + 7", "hinweis": "Über die 5er-Reihe: 5·7 plus eine 7 dazu."}, {"text": "7 × 6", "loesung": 42, "schritt": "5 × 6 = 30, dann + 2×6 = 12", "hinweis": "7·6 über 5·6 + 2·6."}, {"text": "8 × 7", "loesung": 56, "schritt": "7 × 7 = 49, dann + 7", "hinweis": "Das war deine Aufgabe vom Blatt: 8·7. Über 7·7 + 7."}, {"text": "7 × 8", "loesung": 56, "schritt": "7 × 7 = 49, dann + 7", "hinweis": "Dasselbe wie 8·7, nur andersrum."}, {"text": "6 × 8", "loesung": 48, "schritt": "5 × 8 = 40, dann + 8", "hinweis": "6·8 über 5·8 + 8."}, {"text": "8 × 6", "loesung": 48, "schritt": "8 × 5 = 40, dann + 8", "hinweis": "Dasselbe wie 6·8."}, {"text": "9 × 7", "loesung": 63, "schritt": "10 × 7 = 70, dann − 7", "hinweis": "Jenseits der 10er: 10·7 minus eine 7."}, {"text": "6 × 6", "loesung": 36, "schritt": "5 × 6 = 30, dann + 6", "hinweis": "6·6 über 5·6 + 6."}]}, "3": {"titel": "Zehner-Reihen", "aufgaben": [{"text": "40 × 6", "loesung": 240, "schritt": "4 × 6 = 24, dann eine Null", "hinweis": "Das war deine Aufgabe vom Blatt: erst 4·6 rechnen, dann Null dran."}, {"text": "30 × 7", "loesung": 210, "schritt": "3 × 7 = 21, dann eine Null", "hinweis": "Auch vom Blatt: 3·7 = 21, dann die Null."}, {"text": "20 × 8", "loesung": 160, "schritt": "2 × 8 = 16, dann eine Null", "hinweis": "Über die Kernaufgabe 2·8."}, {"text": "50 × 4", "loesung": 200, "schritt": "5 × 4 = 20, dann eine Null", "hinweis": "5·4 = 20, dann eine Null = 200."}, {"text": "60 × 3", "loesung": 180, "schritt": "6 × 3 = 18, dann eine Null", "hinweis": "6·3 = 18, dann die Null."}, {"text": "70 × 5", "loesung": 350, "schritt": "7 × 5 = 35, dann eine Null", "hinweis": "7·5 = 35, dann eine Null = 350."}, {"text": "80 × 7", "loesung": 560, "schritt": "8 × 7 = 56, dann eine Null", "hinweis": "Braucht 8·7 — die Aufgabe von deinem Blatt."}, {"text": "90 × 6", "loesung": 540, "schritt": "9 × 6 = 54, dann eine Null", "hinweis": "9·6 = 54, dann die Null."}]}}}};
 var KEY = "lerntrainer_v1";
 var GEHEIM = "HAUSAUFGABE";   // Pflichtwort beim Loeschen
 
@@ -252,6 +259,19 @@ function renderDetail(){
     s.aufgaben.forEach(function(a, i){
       var g = s.antworten[i];
       var zahl = parseFloat(String(g == null ? "" : g).replace(",", "."));
+      if (a.typ === "zwei"){
+        var w = g || {};
+        var n_ok = parseInt(String(w.nenner||"").trim(),10) === a.nenner;
+        var z_ok = parseInt(String(w.zaehler||"").trim(),10) === a.ergebnis[0];
+        if (!(n_ok && z_ok)){
+          var txt = a.b1[0] + "/" + a.b1[1] + " " + a.op + " " + a.b2[0] + "/" + a.b2[1];
+          var gegeb = "Nenner " + (w.nenner||"leer") + ", Zähler " + (w.zaehler||"leer");
+          fehler.push({text:txt, gegeben:gegeb,
+                       richtig:"Nenner " + a.nenner + ", Zähler " + a.ergebnis[0],
+                       hinweis:a.hinweis});
+        }
+        return;
+      }
       var sollW = (a.typ === "bruch") ? (a.fehlt === "n" ? a.ln : a.lz) : a.loesung;
       var ok = !isNaN(zahl) && Math.abs(zahl - sollW) < 0.005;
       if (!ok){
@@ -324,7 +344,8 @@ function renderDetail(){
       '<span class="n' + (nLuecke || n === "?" ? ' luecke' : '') + '">' + n + '</span></span>';
   }
 
-  function aufgabeHTML(a){
+  function aufgabeHTML(a, i){
+    a.__i = i;
     if (a.typ === "bruch"){
       var links = buch(a.z, a.n, false, false);
       if (a.op) links += ' <span style="margin:0 6px">' + a.op + '</span> ' + buch(a.z2, a.n2, false, false);
@@ -336,6 +357,18 @@ function renderDetail(){
       var txt = links + ' <span style="margin:0 8px">=</span> ' + rechts;
       if (a.schritt) txt += '<div class="schritt">' + esc(a.schritt) + '</div>';
       return txt;
+    }
+    if (a.typ === "zwei"){
+      var oben = buch(a.b1[0], a.b1[1], false, false)
+               + ' <span style="margin:0 6px">' + a.op + '</span> '
+               + buch(a.b2[0], a.b2[1], false, false);
+      var stufen = '<div class="zweischritt">' +
+        '<div class="zs-zeile"><span class="zs-nr">1</span> gemeinsamer Nenner:' +
+          '<input id="zs1-' + a.__i + '" inputmode="numeric" autocomplete="off" placeholder="?"></div>' +
+        '<div class="zs-zeile"><span class="zs-nr">2</span> Zähler des Ergebnisses:' +
+          '<input id="zs2-' + a.__i + '" inputmode="numeric" autocomplete="off" placeholder="?"></div>' +
+        '</div>';
+      return oben + stufen + (a.hinweis ? '<div class="schritt">' + esc(a.hinweis) + '</div>' : '');
     }
     if (a.typ === "kgv"){
       var txt = buch(a.b1[0], a.b1[1], false, false)
@@ -351,8 +384,9 @@ function renderDetail(){
     var w = s.antworten[i] == null ? "" : esc(s.antworten[i]);
     html += '<div class="aufgabe" id="auf-' + i + '">' +
       '<div class="nr">' + (i+1) + '</div>' +
-      '<div class="rechnung">' + aufgabeHTML(a) + '</div>' +
-      '<input class="erg" id="eing-' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="?" value="' + w + '">' +
+      '<div class="rechnung">' + aufgabeHTML(a, i) + '</div>' +
+      (a.typ === "zwei" ? '' :
+        '<input class="erg" id="eing-' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="?" value="' + w + '">') +
       '</div>';
   });
 
@@ -362,27 +396,58 @@ function renderDetail(){
 
   function aktualisiere(){
     var k = 0;
-    s.aufgaben.forEach(function(a, i){ if (document.getElementById("eing-" + i).value.trim() !== "") k++; });
+    s.aufgaben.forEach(function(a, i){
+      if (a.typ === "zwei"){
+        var f1 = document.getElementById("zs1-" + i), f2 = document.getElementById("zs2-" + i);
+        if (f1 && f2 && f1.value.trim() !== "" && f2.value.trim() !== "") k++;
+      } else {
+        var e = document.getElementById("eing-" + i);
+        if (e && e.value.trim() !== "") k++;
+      }
+    });
     document.getElementById("fortText").textContent = k + " von " + n + " bearbeitet";
     document.getElementById("fortBar").style.width = (100*k/n) + "%";
     document.getElementById("abgeben").disabled = (k !== n);
   }
 
-  s.aufgaben.forEach(function(a, i){
-    var inp = document.getElementById("eing-" + i);
+  function binde(inp, i, feld){
+    if (!inp) return;
     inp.addEventListener("input", function(){
       var sauber = inp.value.replace(/\s/g,"").replace(/[^0-9,\-]/g,"");
       if (sauber !== inp.value) inp.value = sauber;
-      s.antworten[i] = inp.value; save(); aktualisiere();
+      if (feld === 1) s.antworten[i] = {nenner: inp.value, zaehler: (s.antworten[i]||{}).zaehler || ""};
+      else if (feld === 2) s.antworten[i] = {nenner: (s.antworten[i]||{}).nenner || "", zaehler: inp.value};
+      else s.antworten[i] = inp.value;
+      save(); aktualisiere();
     });
     inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); inp.blur(); } });
+  }
+
+  s.aufgaben.forEach(function(a, i){
+    if (a.typ === "zwei"){
+      var w = s.antworten[i] || {};
+      var f1 = document.getElementById("zs1-" + i), f2 = document.getElementById("zs2-" + i);
+      if (f1) f1.value = w.nenner || "";
+      if (f2) f2.value = w.zaehler || "";
+      binde(f1, i, 1); binde(f2, i, 2);
+    } else {
+      binde(document.getElementById("eing-" + i), i, 0);
+    }
   });
 
   document.getElementById("abgeben").onclick = function(){
     if (!confirm("Abgeben? Danach kannst du diese Stufe nicht mehr bearbeiten.")) return;
     var richtig = 0;
     s.aufgaben.forEach(function(a, i){
-      var roh = String(s.antworten[i] == null ? "" : s.antworten[i]).replace(",", ".").trim();
+      var ant = s.antworten[i];
+      if (a.typ === "zwei"){
+        var w = ant || {};
+        var n_ok = parseInt(String(w.nenner||"").trim(),10) === a.nenner;
+        var z_ok = parseInt(String(w.zaehler||"").trim(),10) === a.ergebnis[0];
+        if (n_ok && z_ok) richtig++;
+        return;
+      }
+      var roh = String(ant == null ? "" : ant).replace(",", ".").trim();
       var zahl = parseFloat(roh);
       var soll = (a.typ === "bruch") ? (a.fehlt === "n" ? a.ln : a.lz) : a.loesung;
       if (!isNaN(zahl) && Math.abs(zahl - soll) < 0.005) richtig++;
@@ -465,6 +530,16 @@ document.getElementById("menuBtn").onclick = openMenu;
     renderKinder();
   }
 })();
+
+// Kein Service Worker. Falls einer laeuft: abmelden und Caches loeschen.
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(rs){
+    rs.forEach(function(r){ r.unregister(); });
+  }).catch(function(){});
+  if (window.caches){
+    caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+  }
+}
 </script>
 </body>
 </html>
