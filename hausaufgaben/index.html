@@ -340,10 +340,8 @@ function renderDetail(){
     if (a.typ === "kgv"){
       var txt = buch(a.b1[0], a.b1[1], false, false)
               + ' <span style="margin:0 6px">' + a.op + '</span> '
-              + buch(a.b2[0], a.b2[1], false, false)
-              + ' <span style="margin:0 8px">=</span> '
-              + buch("?", "?", true, true);
-      txt += '<div class="schritt">gemeinsamer Nenner gesucht</div>';
+              + buch(a.b2[0], a.b2[1], false, false);
+      txt += '<div class="schritt">gemeinsamer Nenner gesucht: schreib ihn ins Kästchen</div>';
       return txt;
     }
     return esc(a.text) + ' =' + (a.schritt ? '<div class="schritt">' + esc(a.schritt) + '</div>' : '');
