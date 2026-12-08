@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>Hausaufgaben</title>
+<style>
+:root{
+  --bg:#fbfbfa; --card:#ffffff; --fg:#1f2328; --muted:#6b7280; --line:#e6e4df;
+  --accent:#2f5d50; --flag:#c0392b; --ok:#2f6f4e; --warn:#b7791f;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.45; padding-bottom:40px;
+}
+.top{
+  position:sticky; top:0; z-index:10; background:var(--bg);
+  border-bottom:1px solid var(--line); padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+}
+.top h1{font-size:19px; margin:0; font-weight:700; flex:1; letter-spacing:.2px}
+.top button{border:none; background:none; font-size:24px; cursor:pointer; color:var(--muted); padding:4px 6px; line-height:1}
+.app{max-width:560px; margin:0 auto; padding:16px}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:transform .1s;
+}
+.card:active{transform:scale(.985)}
+.card .emoji{
+  width:48px; height:48px; flex:0 0 48px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:24px; background:#f2f0eb;
+}
+.card .info{flex:1; min-width:0}
+.card .info b{display:block; font-size:17px; font-weight:650; margin-bottom:2px}
+.card .meta{font-size:13px; color:var(--muted)}
+.card .quote{font-size:20px; font-weight:800; color:var(--accent); flex:0 0 auto}
+.card.done{background:#f6faf7; border-color:#cfe3d6}
+.card.done .emoji{background:#e2f0e7}
+.aufgabe{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px; margin-bottom:10px; display:flex; align-items:center; gap:12px;
+}
+.aufgabe.gut{border-color:#cfe3d6; background:#f6faf7}
+.aufgabe.schlecht{border-color:#edc9c5; background:#fdf7f6}
+.nr{
+  width:26px; height:26px; flex:0 0 26px; border-radius:50%; background:#f2f0eb;
+  color:var(--muted); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.rechnung{font-size:19px; font-weight:700; flex:1; line-height:1.35}
+.schritt{font-size:12.5px; font-weight:500; color:#8a8272; margin-top:3px; line-height:1.4}
+input.erg{
+  width:86px; font-size:20px; font-weight:700; text-align:center; padding:9px 6px;
+  border:2px solid var(--line); border-radius:10px; background:#fbfbfa; font-family:inherit; color:var(--fg);
+}
+input.erg:focus{outline:none; border-color:var(--accent); background:#fff}
+input.erg:disabled{background:#f6f6f4; color:var(--muted)}
+.progress{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px}
+.progress .row{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:8px}
+.bar{height:10px; background:#eceae5; border-radius:6px; overflow:hidden}
+.bar i{display:block; height:100%; background:var(--accent); width:0; transition:width .3s}
+.send{
+  width:100%; border:none; background:var(--accent); color:#fff; border-radius:12px;
+  padding:16px; font-size:17px; font-weight:700; font-family:inherit; cursor:pointer; margin-top:6px;
+}
+.send:disabled{background:#c9c5bd; cursor:not-allowed}
+.cancel{
+  width:100%; border:1px solid var(--line); background:#fff; color:var(--fg);
+  border-radius:12px; padding:14px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; margin-top:10px;
+}
+.hint{background:#fdf9ec; border:1px solid #f0e4c0; border-radius:12px; padding:12px 14px; font-size:14px; color:#6b5f45; margin-bottom:14px; line-height:1.5}
+.result{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 18px; text-align:center; margin-bottom:14px}
+.result .big{font-size:44px; font-weight:900; color:var(--accent); line-height:1.1; margin:6px 0}
+.result .stars{font-size:26px; color:#d9a900; letter-spacing:3px; margin-bottom:8px}
+.result h3{margin:0 0 4px; font-size:19px}
+.result p{margin:6px 0 0; font-size:14px; color:var(--muted)}
+.result .fehler{margin-top:16px; text-align:left; font-size:14px; line-height:1.7}
+.result .fehler b{color:var(--flag)}
+.result .tipp{margin-top:14px; text-align:left; font-size:13px; color:#6b5f45; background:#fdf9ec; border-radius:10px; padding:12px; line-height:1.6}
+.modal{position:fixed; inset:0; background:rgba(20,22,25,.42); display:flex; align-items:flex-end; justify-content:center; z-index:50}
+.sheet{background:#fff; width:100%; max-width:520px; border-radius:18px 18px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); animation:hoch .2s ease-out}
+@keyframes hoch{from{transform:translateY(40px); opacity:.6} to{transform:none; opacity:1}}
+.sheet h3{margin:0 0 6px; font-size:18px}
+.sheet p{font-size:14px; color:var(--muted); margin:0 0 16px; line-height:1.5}
+.leer{text-align:center; color:var(--muted); font-size:15px; padding:40px 20px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 id="titel">Hausaufgaben</h1>
+  <button id="menuBtn" aria-label="Menü">⋯</button>
+</div>
+<div class="app" id="app"></div>
+<script>
+"use strict";
+
+var AUFGABEN = {"naya": {"name": "Naya", "klasse": "Klasse 6", "fach": "Mathe · Brüche", "stufen": {"1": {"titel": "Erweitern und Kürzen", "aufgaben": [{"text": "2/3 = ▢/12", "loesung": 8, "hinweis": "Von 3 auf 12: mit welcher Zahl? Dieselbe Zahl oben."}, {"text": "8/12 = ▢/3", "loesung": 2, "hinweis": "Von 12 auf 3: durch welche Zahl?"}, {"text": "3/4 mit 5 erweitern → Zähler? ▢/20", "loesung": 15, "hinweis": "3 · 5 = ?"}, {"text": "16/20 kürzen durch 4 → Nenner? 4/▢", "loesung": 5, "hinweis": "20 : 4 = ?"}, {"text": "5/6 = ▢/18", "loesung": 15, "hinweis": "Von 6 auf 18: mit 3. Also 5 · 3."}, {"text": "24/36 kürzen durch 12 → Zähler? ▢/3", "loesung": 2, "hinweis": "24 : 12 = ?"}]}, "2": {"titel": "Gleichnamig addieren und subtrahieren", "aufgaben": [{"text": "3/8 + 2/8 = ▢/8", "loesung": 5, "hinweis": "Nenner bleibt. Nur die Zähler rechnen."}, {"text": "5/9 - 2/9 = ▢/9", "loesung": 3, "hinweis": "Nenner bleibt. Zähler: 5 - 2."}, {"text": "7/12 + 5/12 = ▢/12", "loesung": 12, "hinweis": "7 + 5 = 12. Kürzen am Ende?"}, {"text": "11/15 - 4/15 = ▢/15", "loesung": 7, "hinweis": "Zähler: 11 - 4."}, {"text": "4/9 + 2/9 gekürzt → Nenner", "loesung": 3, "hinweis": "6/9 — durch welche Zahl kann man kürzen?"}, {"text": "9/10 - 3/10 gekürzt → Nenner", "loesung": 5, "hinweis": "6/10 — durch 2."}]}, "3": {"titel": "Ungleichnamig — erst Vielfache, dann rechnen", "aufgaben": [{"text": "2/3 + 1/4 : kleinster gemeinsamer Nenner", "loesung": 12, "hinweis": "Reihen: 3,6,9,12 / 4,8,12 — die erste gemeinsame Zahl."}, {"text": "3/4 + 1/6 : kleinster gemeinsamer Nenner", "loesung": 12, "hinweis": "4,8,12 / 6,12 — hier passt die 12."}, {"text": "1/2 + 1/5 : kleinster gemeinsamer Nenner", "loesung": 10, "hinweis": "2,4,6,8,10 / 5,10 — die 10."}, {"text": "7/10 - 1/4 : kleinster gemeinsamer Nenner", "loesung": 20, "hinweis": "10,20 / 4,8,12,16,20 — die 20."}, {"text": "5/6 - 3/8 : kleinster gemeinsamer Nenner", "loesung": 24, "hinweis": "6,12,18,24 / 8,16,24 — die 24."}, {"text": "2/5 + 1/3 : kleinster gemeinsamer Nenner", "loesung": 15, "hinweis": "5,10,15 / 3,6,9,12,15 — die 15."}]}}, "code": "eezg"}, "miran": {"name": "Miran", "klasse": "Klasse 3", "fach": "Mathe · Rechnen", "stufen": {"1": {"titel": "Einmaleins: 2er, 5er, 10er", "aufgaben": [{"text": "2 × 4", "loesung": 8, "hinweis": "Reihe: 2, 4, 6, 8 …"}, {"text": "5 × 3", "loesung": 15, "hinweis": "Reihe: 5, 10, 15 …"}, {"text": "10 × 6", "loesung": 60, "hinweis": "Immer eine Null dran."}, {"text": "2 × 7", "loesung": 14, "hinweis": "Reihe: 2, 4, 6, 8, 10, 12, 14."}, {"text": "5 × 8", "loesung": 40, "hinweis": "Reihe: 5, 10, 15, 20, 25, 30, 35, 40."}, {"text": "10 × 9", "loesung": 90, "hinweis": "9 und eine Null dran."}]}, "2": {"titel": "Minus in Schritten", "aufgaben": [{"text": "53 - 27", "loesung": 26, "hinweis": "53-20=33, 33-3=30, 30-4=26.", "schritt": "erst -20, dann -3, dann -4"}, {"text": "62 - 15", "loesung": 47, "hinweis": "62-10=52, 52-2=50, 50-3=47.", "schritt": "erst -10, dann -2, dann -3"}, {"text": "74 - 28", "loesung": 46, "hinweis": "74-20=54, 54-4=50, 50-4=46.", "schritt": "erst -20, dann -4, dann -4"}, {"text": "45 - 19", "loesung": 26, "hinweis": "45-10=35, 35-5=30, 30-4=26.", "schritt": "erst -10, dann -5, dann -4"}, {"text": "81 - 36", "loesung": 45, "hinweis": "81-30=51, 51-1=50, 50-5=45.", "schritt": "erst -30, dann -1, dann -5"}, {"text": "97 - 48", "loesung": 49, "hinweis": "97-40=57, 57-7=50, 50-1=49.", "schritt": "erst -40, dann -7, dann -1"}]}, "3": {"titel": "Plus und Minus mit dreistelligen Zahlen", "aufgaben": [{"text": "356 + 423", "loesung": 779, "hinweis": "356+400=756, +20=776, +3=779.", "schritt": "erst +400, dann +20, dann +3"}, {"text": "645 - 324", "loesung": 321, "hinweis": "645-300=345, -20=325, -4=321.", "schritt": "erst -300, dann -20, dann -4"}, {"text": "476 - 23", "loesung": 453, "hinweis": "476-20=456, -3=453.", "schritt": "erst -20, dann -3"}, {"text": "854 - 32", "loesung": 822, "hinweis": "854-30=824, -2=822.", "schritt": "erst -30, dann -2"}, {"text": "548 + 276", "loesung": 824, "hinweis": "548+200=748, +70=818, +6=824.", "schritt": "erst +200, dann +70, dann +6"}, {"text": "743 - 193", "loesung": 550, "hinweis": "743-100=643, -90=553, -3=550.", "schritt": "erst -100, dann -90, dann -3"}]}}, "code": "prpa"}};
+var KEY = "lerntrainer_v1";
+var GEHEIM = "HAUSAUFGABE";   // Pflichtwort beim Loeschen
+
+function load(){
+  try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch(e){}
+  return { kinder: {} };
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+var state = load();
+var view = { screen:"kinder", kind:null, stufe:null };
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function jetzt(){
+  var d = new Date();
+  return d.toLocaleDateString("de-DE") + ", " + d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
+}
+
+/* ---------- Zugriff auf Aufgaben ---------- */
+function stufenVon(kind){ return Object.keys(AUFGABEN[kind].stufen).sort(); }
+function aufgabenVon(kind, stufe){
+  var a = AUFGABEN[kind].stufen[stufe].aufgaben;
+  return JSON.parse(JSON.stringify(a));
+}
+function zustand(kind){
+  if (!state.kinder[kind]) state.kinder[kind] = { stufen: {} };
+  return state.kinder[kind];
+}
+function stufeZustand(kind, stufe){
+  var k = zustand(kind);
+  if (!k.stufen[stufe]){
+    k.stufen[stufe] = { aufgaben: aufgabenVon(kind, stufe), antworten:{}, erledigt:false, abgabe:null, richtig:0, quote:null };
+    save();
+  }
+  return k.stufen[stufe];
+}
+
+/* ---------- Start: Code eingeben ---------- */
+function kindAusCode(c){
+  var k;
+  for (k in AUFGABEN){
+    if (AUFGABEN[k].code && AUFGABEN[k].code.toLowerCase() === String(c).toLowerCase()) return k;
+  }
+  return null;
+}
+
+function renderKinder(){
+  view = { screen:"kinder", kind:null, stufe:null };
+  document.getElementById("titel").textContent = "Hausaufgaben";
+  var el = document.getElementById("app");
+  var html = '<div class="hint">Tippe deinen Code ein. Du hast ihn von Tarek bekommen.</div>';
+  html += '<div class="card" style="cursor:default;flex-direction:column;align-items:stretch;gap:12px">' +
+          '<input id="codeEin" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" ' +
+          'placeholder="Dein Code" style="width:100%;font-size:22px;font-weight:700;text-align:center;' +
+          'padding:14px;border:2px solid #e6e4df;border-radius:12px;background:#fbfbfa;font-family:inherit;letter-spacing:2px">' +
+          '<button class="send" id="codeLos" style="margin-top:0">Los</button>' +
+          '<div id="codeFehler" style="color:#c0392b;font-size:14px;text-align:center;display:none">Diesen Code kenne ich nicht.</div>' +
+          '</div>';
+  el.innerHTML = html;
+
+  var inp = document.getElementById("codeEin");
+  var los = function(){
+    var k = kindAusCode(inp.value.trim());
+    if (!k){
+      document.getElementById("codeFehler").style.display = "block";
+      inp.value = ""; inp.focus();
+      return;
+    }
+    try { localStorage.setItem("lerntrainer_letzter", k); } catch(e){}
+    view = { screen:"stufen", kind: k, stufe:null };
+    renderStufen();
+  };
+  document.getElementById("codeLos").onclick = los;
+  inp.addEventListener("keydown", function(e){ if (e.key === "Enter") los(); });
+  inp.focus();
+}
+
+/* ---------- Stufenauswahl ---------- */
+function renderStufen(){
+  var kind = view.kind, d = AUFGABEN[kind];
+  document.getElementById("titel").textContent = d.name;
+  var el = document.getElementById("app");
+  var html = '<button class="cancel" id="zurueck" style="margin-top:0;margin-bottom:14px">‹ Abmelden</button>';
+  html += '<div class="hint"><b>' + esc(d.fach) + '</b> · ' + esc(d.klasse) + '<br>Wähle eine Stufe.</div>';
+
+  var fertig = 0, gesamt = 0;
+  stufenVon(kind).forEach(function(st){
+    gesamt++;
+    var s = zustand(kind).stufen[st];
+    var istFertig = s && s.erledigt;
+    if (istFertig) fertig++;
+    var titel = d.stufen[st].titel || ("Stufe " + st);
+    var meta = istFertig ? ("abgegeben " + esc(s.abgabe) + " · " + s.richtig + " richtig")
+                         : (aufgabenVon(kind, st).length + " Aufgaben · offen");
+    html += '<div class="card' + (istFertig?" done":"") + '" data-stufe="' + st + '">' +
+      '<div class="emoji">' + (istFertig ? "✅" : "📝") + '</div>' +
+      '<div class="info"><b>Stufe ' + st + '</b><div class="meta">' + meta + '</div></div>' +
+      (istFertig ? '<div class="quote">' + s.quote + '%</div>' : '') +
+      '</div>';
+  });
+
+  el.innerHTML = html;
+  document.getElementById("zurueck").onclick = function(){
+    try { localStorage.removeItem("lerntrainer_letzter"); } catch(e){}
+    history.replaceState(null, "", location.pathname);
+    renderKinder();
+  };
+  el.querySelectorAll(".card").forEach(function(c){
+    c.onclick = function(){
+      view = { screen:"detail", kind: kind, stufe: c.dataset.stufe };
+      renderDetail();
+    };
+  });
+}
+
+/* ---------- Aufgaben ---------- */
+function renderDetail(){
+  var kind = view.kind, stufe = view.stufe;
+  var s = stufeZustand(kind, stufe);
+  var d = AUFGABEN[kind];
+  document.getElementById("titel").textContent = d.name + " · Stufe " + stufe;
+  var el = document.getElementById("app");
+  var n = s.aufgaben.length;
+
+  // Abgegeben -> Ergebnis, keine Aufgaben mehr
+  if (s.erledigt){
+    var fehler = [];
+    s.aufgaben.forEach(function(a, i){
+      var g = s.antworten[i];
+      var zahl = parseFloat(String(g == null ? "" : g).replace(",", "."));
+      var ok = !isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005;
+      if (!ok) fehler.push({text:a.text, gegeben:g, richtig:a.loesung, hinweis:a.hinweis});
+    });
+    var sterne = Math.min(5, Math.round(s.quote/20));
+    var html = '<button class="cancel" id="zurueck" style="margin-top:0;margin-bottom:14px">‹ Stufen</button>';
+    html += '<div class="result">';
+    html += '<h3>' + (s.quote >= 90 ? "Sehr gut gemacht!" : s.quote >= 70 ? "Gut gemacht!" : "Weiter üben") + '</h3>';
+    html += '<div class="big">' + s.quote + ' %</div>';
+    html += '<div class="stars">' + "★".repeat(sterne) + "☆".repeat(5-sterne) + '</div>';
+    html += '<p>' + s.richtig + ' von ' + n + ' richtig · abgegeben ' + esc(s.abgabe) + '</p>';
+    if (fehler.length){
+      html += '<div class="fehler"><b>Das schauen wir uns nochmal an:</b>';
+      fehler.forEach(function(f){
+        html += '<div style="margin-top:6px">' + esc(f.text) + ' → richtig ist <b>' + f.richtig + '</b>';
+        if (f.hinweis) html += '<div style="font-size:13px;color:#6b5f45;margin-top:2px">' + esc(f.hinweis) + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="fehler" style="color:var(--ok);font-weight:700">Alles richtig! 🎉</div>';
+    }
+    html += '</div>';
+    html += '<div class="hint">Diese Stufe ist abgegeben. Du kannst sie nicht noch einmal machen.</div>';
+    html += '<button class="send" id="codeBtn" style="background:#4a5568">Abgabe-Code anzeigen</button>';
+    html += '<div id="codeBox" style="display:none;margin-top:12px;background:#f6f6f4;border-radius:12px;padding:14px;font-size:12px;word-break:break-all;font-family:ui-monospace,monospace"></div>';
+    el.innerHTML = html;
+    document.getElementById("zurueck").onclick = renderStufen;
+
+    document.getElementById("codeBtn").onclick = function(){
+      var paket = {
+        k: kind, s: stufe, q: s.quote, r: s.richtig, t: s.abgabe, n: n,
+        a: s.aufgaben.map(function(a, i){ return [a.text, s.antworten[i] == null ? "" : s.antworten[i], String(a.loesung)]; })
+      };
+      var code = btoa(unescape(encodeURIComponent(JSON.stringify(paket))));
+      var box = document.getElementById("codeBox");
+      box.textContent = code; box.style.display = "block";
+      document.getElementById("codeBtn").textContent = "Code markieren";
+      document.getElementById("codeBtn").onclick = function(){
+        var r = document.createRange(); r.selectNodeContents(box);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { document.execCommand("copy"); document.getElementById("codeBtn").textContent = "Kopiert ✓"; } catch(e){}
+      };
+    };
+    return;
+  }
+
+  // Offen
+  var gefuellt = 0;
+  s.aufgaben.forEach(function(a, i){
+    var w = s.antworten[i];
+    if (w != null && String(w).trim() !== "") gefuellt++;
+  });
+
+  var html = '<button class="cancel" id="zurueck" style="margin-top:0;margin-bottom:14px">‹ Stufen</button>';
+  html += '<div class="progress"><div class="row"><span id="fortText">' + gefuellt + ' von ' + n + ' bearbeitet</span><span>' + esc(d.stufen[stufe].titel) + '</span></div>' +
+          '<div class="bar"><i id="fortBar" style="width:' + (100*gefuellt/n) + '%"></i></div></div>';
+  html += '<div class="hint">Schreib dein Ergebnis in das Kästchen rechts. Wenn du alle Aufgaben gemacht hast, kannst du abgeben.</div>';
+
+  s.aufgaben.forEach(function(a, i){
+    var w = s.antworten[i] == null ? "" : esc(s.antworten[i]);
+    html += '<div class="aufgabe" id="auf-' + i + '">' +
+      '<div class="nr">' + (i+1) + '</div>' +
+      '<div class="rechnung">' + esc(a.text) + ' =' +
+        (a.schritt ? '<div class="schritt">' + esc(a.schritt) + '</div>' : '') + '</div>' +
+      '<input class="erg" id="eing-' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="?" value="' + w + '">' +
+      '</div>';
+  });
+
+  html += '<button class="send" id="abgeben" disabled>Abgeben</button>';
+  el.innerHTML = html;
+  document.getElementById("zurueck").onclick = renderStufen;
+
+  function aktualisiere(){
+    var k = 0;
+    s.aufgaben.forEach(function(a, i){ if (document.getElementById("eing-" + i).value.trim() !== "") k++; });
+    document.getElementById("fortText").textContent = k + " von " + n + " bearbeitet";
+    document.getElementById("fortBar").style.width = (100*k/n) + "%";
+    document.getElementById("abgeben").disabled = (k !== n);
+  }
+
+  s.aufgaben.forEach(function(a, i){
+    var inp = document.getElementById("eing-" + i);
+    inp.addEventListener("input", function(){
+      var sauber = inp.value.replace(/\s/g,"").replace(/[^0-9,\-]/g,"");
+      if (sauber !== inp.value) inp.value = sauber;
+      s.antworten[i] = inp.value; save(); aktualisiere();
+    });
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); inp.blur(); } });
+  });
+
+  document.getElementById("abgeben").onclick = function(){
+    if (!confirm("Abgeben? Danach kannst du diese Stufe nicht mehr bearbeiten.")) return;
+    var richtig = 0;
+    s.aufgaben.forEach(function(a, i){
+      var roh = String(s.antworten[i] == null ? "" : s.antworten[i]).replace(",", ".");
+      var zahl = parseFloat(roh);
+      if (!isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005) richtig++;
+    });
+    s.richtig = richtig;
+    s.quote = Math.round(100*richtig/n);
+    s.erledigt = true;
+    s.abgabe = jetzt();
+    save();
+    renderDetail();
+  };
+
+  aktualisiere();
+}
+
+/* ---------- Menü: Sicherung + Zurücksetzen ---------- */
+function openMenu(){
+  var wrap = document.createElement("div");
+  wrap.className = "modal"; wrap.id = "modal";
+  wrap.innerHTML = '<div class="sheet">' +
+    '<h3>Sicherung und Einstellungen</h3>' +
+    '<p>Alles liegt nur auf diesem Gerät. Exportiere, um es zu übertragen oder an Tarek zu schicken.</p>' +
+    '<button class="send" id="bExp">Als Datei speichern</button>' +
+    '<button class="cancel" id="bImp">Aus Datei laden</button>' +
+    '<button class="cancel" id="bReset" style="color:#c0392b;border-color:#edc9c5">Alles zurücksetzen</button>' +
+    '<button class="cancel" id="bClose">Schließen</button>' +
+    '<input type="file" id="bFile" accept="application/json" style="display:none">' +
+    '</div>';
+  document.body.appendChild(wrap);
+  var close = function(){ wrap.remove(); };
+  wrap.querySelector("#bClose").onclick = close;
+  wrap.onclick = function(e){ if (e.target === wrap) close(); };
+
+  wrap.querySelector("#bExp").onclick = function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hausaufgaben-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  var file = wrap.querySelector("#bFile");
+  wrap.querySelector("#bImp").onclick = function(){ file.click(); };
+  file.onchange = function(){
+    var f = file.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !d.kinder) throw new Error("Format");
+        state = d; save(); close(); renderKinder();
+        alert("Geladen.");
+      } catch(e){ alert("Datei konnte nicht gelesen werden."); }
+    };
+    r.readAsText(f);
+  };
+  wrap.querySelector("#bReset").onclick = function(){
+    var wort = prompt("Zum Zurücksetzen tippe das Wort GEHEIM ein:");
+    if (wort !== GEHEIM){ return; }
+    state = { kinder:{} }; save(); close(); renderKinder();
+    alert("Alles zurückgesetzt.");
+  };
+}
+
+document.getElementById("menuBtn").onclick = openMenu;
+
+// Start: Code aus dem Link (?k=xxxx) oder zuletzt benutzter
+(function starte(){
+  var m = location.search.match(/[?&]k=([a-z0-9]+)/i);
+  var k = m ? kindAusCode(m[1]) : null;
+  if (!k){
+    try {
+      var letzter = localStorage.getItem("lerntrainer_letzter");
+      if (letzter && AUFGABEN[letzter]) k = letzter;
+    } catch(e){}
+  }
+  if (k){
+    view = { screen:"stufen", kind: k, stufe:null };
+    renderStufen();
+  } else {
+    renderKinder();
+  }
+})();
+</script>
+</body>
+</html>
