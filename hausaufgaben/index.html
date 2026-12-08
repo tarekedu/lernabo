@@ -56,9 +56,11 @@ body{
 /* Echte Brueche: Zaehler ueber Strich, Nenner darunter */
 .bruch{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
   line-height:1.15; margin:0 2px; font-family:"Charter","Bitstream Charter",Georgia,serif}
-.bruch .z{border-bottom:2px solid currentColor; padding:0 4px 1px; min-width:16px; text-align:center}
-.bruch .n{padding:1px 4px 0; min-width:16px; text-align:center}
-.bruch .luecke{color:#b0a894; border-bottom:2px solid #b0a894}
+.bruch .z{border-bottom:2px solid currentColor; padding:0 6px 2px; min-width:20px; text-align:center}
+.bruch .n{padding:2px 6px 0; min-width:20px; text-align:center}
+.bruch .luecke{color:#b8b0a0}
+.bruch .z.luecke{border-bottom-color:#b8b0a0}
+.bruch .n.luecke{border-top:1px solid #b8b0a0}
 /* Serifen-Schrift fuer Mathe-Aufgaben (Charter) */
 .rechnung{font-family:"Charter","Bitstream Charter",Georgia,"DejaVu Serif",serif}
 .result .fehler, .aufgabe{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -315,17 +317,17 @@ function renderDetail(){
           '<div class="bar"><i id="fortBar" style="width:' + (100*gefuellt/n) + '%"></i></div></div>';
   html += '<div class="hint">Schreib dein Ergebnis in das Kästchen rechts. Wenn du alle Aufgaben gemacht hast, kannst du abgeben.</div>';
 
-  function buch(z, n, istLuecke){
+  function buch(z, n, zLuecke, nLuecke){
     return '<span class="bruch">' +
-      '<span class="z' + (istLuecke ? ' luecke' : '') + '">' + z + '</span>' +
-      '<span class="n' + (istLuecke ? ' luecke' : '') + '">' + n + '</span></span>';
+      '<span class="z' + (zLuecke || z === "?" ? ' luecke' : '') + '">' + z + '</span>' +
+      '<span class="n' + (nLuecke || n === "?" ? ' luecke' : '') + '">' + n + '</span></span>';
   }
 
   function aufgabeHTML(a){
     if (a.typ === "bruch"){
-      var links = buch(a.z, a.n, false);
-      if (a.op) links += ' <span style="margin:0 6px">' + a.op + '</span> ' + buch(a.z2, a.n2, false);
-      var rechts = buch(a.lz != null ? a.lz : "?", a.ln != null ? a.ln : "?", a.lz == null || a.ln == null);
+      var links = buch(a.z, a.n, false, false);
+      if (a.op) links += ' <span style="margin:0 6px">' + a.op + '</span> ' + buch(a.z2, a.n2, false, false);
+      var rechts = buch(a.lz != null ? a.lz : "?", a.ln != null ? a.ln : "?", a.lz == null, a.ln == null);
       var txt = links + ' <span style="margin:0 8px">=</span> ' + rechts;
       if (a.schritt) txt += '<div class="schritt">' + esc(a.schritt) + '</div>';
       return txt;
