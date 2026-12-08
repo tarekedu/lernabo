@@ -1,4 +1,4 @@
-const CACHE = 'lerntrainer-v6';
+const CACHE = 'lerntrainer-v7';
 const DATEIEN = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
