@@ -252,7 +252,8 @@ function renderDetail(){
     s.aufgaben.forEach(function(a, i){
       var g = s.antworten[i];
       var zahl = parseFloat(String(g == null ? "" : g).replace(",", "."));
-      var ok = !isNaN(zahl) && Math.abs(zahl - a.loesung) < 0.005;
+      var sollW = (a.typ === "bruch") ? (a.fehlt === "n" ? a.ln : a.lz) : a.loesung;
+      var ok = !isNaN(zahl) && Math.abs(zahl - sollW) < 0.005;
       if (!ok){
         var txt = a.typ === "bruch"
           ? (a.z + "/" + a.n) + (a.op ? " " + a.op + " " + a.z2 + "/" + a.n2 : "") + " = " + (a.fehlt === "n" ? a.lz + "/?" : "?/" + a.ln)
