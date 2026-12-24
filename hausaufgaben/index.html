@@ -728,9 +728,24 @@ function renderDetail(){
     s.quote = Math.round(100*richtig/n);
     s.erledigt = true;
     s.abgabe = jetzt();
+    meldeAbgabe(kind, stufe, s.richtig, s.quote, n, s.abgabe);
     save();
     renderDetail();
   };
+}
+
+/* ---------- Abgabe automatisch an Tareks Assistent melden (ntfy.sh) ---------- */
+var ABGABE_TOPIC = "lb-kiel-hausaufgabe-86adfeca651b";
+function meldeAbgabe(kind, stufe, richtig, quote, n, zeit){
+  try {
+    var name = (AUFGABEN[kind] && AUFGABEN[kind].name) ? AUFGABEN[kind].name : kind;
+    var text = name + " · Stufe " + stufe + " · " + richtig + " von " + n + " richtig · " + quote + " % · " + zeit;
+    if (navigator.sendBeacon){
+      navigator.sendBeacon("https://ntfy.sh/" + ABGABE_TOPIC, text);
+    } else {
+      fetch("https://ntfy.sh/" + ABGABE_TOPIC, {method:"POST", body: text});
+    }
+  } catch(e){}
 }
 
 /* ---------- Menü: Sicherung + Zurücksetzen ---------- */
